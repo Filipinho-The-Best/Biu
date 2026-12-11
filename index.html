@@ -120,6 +120,11 @@
     <button class="radial-trigger" id="radialTrigger" aria-label="Abrir menu flutuante" aria-expanded="false"><img src="assets/biu-icon.svg" alt=""></button>
     <span class="radial-hint" id="radialHint">Segure e arraste</span>
   </div>
+  <section class="pdf-viewer" id="pdfViewer" hidden aria-label="Leitor de PDF">
+    <header class="pdf-viewer-header"><button type="button" id="pdfClose" aria-label="Fechar PDF">✕</button><strong id="pdfTitle">Documento PDF</strong><span id="pdfStatus">Carregando…</span></header>
+    <div class="pdf-viewer-toolbar"><button type="button" id="pdfPrev">‹</button><span id="pdfPageLabel">Página 1 / 1</span><button type="button" id="pdfNext">›</button><span class="pdf-toolbar-spacer"></span><button type="button" id="pdfZoomOut">−</button><span id="pdfZoomLabel">100%</span><button type="button" id="pdfZoomIn">＋</button><button type="button" id="pdfDownload">Baixar</button></div>
+    <div class="pdf-viewer-content" id="pdfViewerContent"><div class="pdf-loading">Carregando documento…</div><canvas id="pdfCanvas" hidden></canvas></div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
   <script src="partituras.js"></script>
