@@ -1,0 +1,16 @@
+{
+  "name": "biu-music",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BIU - Sua música. Seu aprendizado. Seu espaço.",
+  "scripts": {
+    "build:web": "mkdir -p www/assets && cp index.html styles.css app.js manifest.webmanifest service-worker.js www/ && cp -R assets/. www/assets/"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
