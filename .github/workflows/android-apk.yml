@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'styles.css'
       - 'app.js'
+      - 'partituras.js'
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'assets/**'
@@ -63,11 +64,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish BIU 1.0.0 release
+      - name: Publish BIU 1.0.1 release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
+          tag_name: v1.0.1
           target_commitish: main
-          name: BIU 1.0.0
+          name: BIU 1.0.1
           generate_release_notes: true
           files: BIU.apk
