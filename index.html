@@ -105,8 +105,22 @@
         <div id="audio-groups-view" class="score-subview" hidden><div class="score-view-heading"><button class="back-button" data-audio-back>← Voltar</button><div><p class="eyebrow">GRUPOS MUSICAIS</p><h2>Órgãos</h2></div><button class="primary-button" id="audio-add-group">＋ Novo órgão</button></div><p class="muted score-events-description">Crie pastas para cada grupo e associe seus áudios.</p><div id="audio-groups-list" class="score-events-list"></div></div>
         <div id="audio-events-view" class="score-subview" hidden><div class="score-view-heading"><button class="back-button" data-audio-back>← Voltar</button><div><p class="eyebrow">ORGANIZAÇÃO</p><h2>Eventos</h2></div><button class="primary-button" id="audio-add-event">＋ Novo evento</button></div><p class="muted score-events-description">Crie uma pasta para cada apresentação, cantata ou compromisso musical.</p><div id="audio-events-list" class="score-events-list"></div></div>
       </section>
-      <section class="page" id="page-configuracoes"><div class="page-heading"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h1>Configurações</h1><p class="muted">Ajustes do seu espaço BIU.</p></div></div><div class="panel settings-panel"><div><strong>Perfil do professor</strong><p class="muted">Esta versão inicial está em modo de demonstração.</p></div><div class="setting-row"><span>Nome exibido</span><strong>Professor</strong></div><div class="setting-row"><span>Plataforma</span><strong>BIU · versão inicial</strong></div><div class="setting-row"><span>Armazenamento</span><strong>Local de demonstração</strong></div></div></section>
+      <section class="page" id="page-configuracoes"><div class="page-heading"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h1>Configurações</h1><p class="muted">Ajustes do seu espaço BIU.</p></div></div><div class="panel settings-panel"><div><strong>Perfil do professor</strong><p class="muted">Esta versão inicial está em modo de demonstração.</p></div><div class="setting-row"><span>Nome exibido</span><strong>Professor</strong></div><div class="setting-row"><span>Plataforma</span><strong>BIU · versão inicial</strong></div><div class="setting-row"><span>Armazenamento</span><strong>Local de demonstração</strong></div><div class="setting-row nav-style-setting"><div><strong>Menu no celular</strong><small>Escolha como navegar no BIU pelo telefone.</small></div><select id="navStyleSelect" aria-label="Estilo do menu no celular"><option value="radial">Menu flutuante</option><option value="sidebar">Menu lateral</option></select></div></div></section>
     </main>
+  </div>
+  <div class="radial-nav" id="radialNav" aria-label="Menu flutuante do BIU">
+    <div class="radial-options" id="radialOptions">
+      <button class="radial-option pos-0" data-radial-page="inicio"><span>⌂</span><small>Início</small></button>
+      <button class="radial-option pos-1" data-radial-page="alunos"><span>♧</span><small>Alunos</small></button>
+      <button class="radial-option pos-2" data-radial-page="agenda"><span>▦</span><small>Agenda</small></button>
+      <button class="radial-option pos-3" data-radial-page="tarefas"><span>☷</span><small>Tarefas</small></button>
+      <button class="radial-option pos-4" data-radial-page="partituras"><span>♬</span><small>Partituras</small></button>
+      <button class="radial-option pos-5" data-radial-page="cifras"><span>♫</span><small>Cifras</small></button>
+      <button class="radial-option pos-6" data-radial-page="biblioteca"><span>▤</span><small>MP3</small></button>
+      <button class="radial-option pos-7" data-radial-page="configuracoes"><span>⚙</span><small>Ajustes</small></button>
+    </div>
+    <button class="radial-trigger" id="radialTrigger" aria-label="Abrir menu flutuante" aria-expanded="false">♪</button>
+    <span class="radial-hint" id="radialHint">Segure e arraste</span>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
