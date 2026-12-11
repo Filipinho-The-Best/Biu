@@ -1,5 +1,5 @@
 (() => {
-const $=id=>document.getElementById(id),home=$("score-home"),views=["score-create-view","score-open-view","score-library-view","score-groups-view","score-events-view"],dbName="biu-partituras-db",categories=["Clássica","Coral","Instrumental","Religiosa","Popular","Estudo","Outras"];
+const $=id=>document.getElementById(id),home=$("score-home"),views=["score-create-view","score-library-view","score-groups-view","score-events-view"],dbName="biu-partituras-db",categories=["Clássica","Coral","Instrumental","Religiosa","Popular","Estudo","Outras"];
 if(!home)return;let db,records=[],events=[],groups=[],activeUrl=null,pdfDocument=null,pdfRecord=null,pdfPage=1,pdfScale=1,pdfRenderTask=null,pdfLibPromise=null;
 function openDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(dbName,3);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("scores"))d.createObjectStore("scores",{keyPath:"id"});if(!d.objectStoreNames.contains("events"))d.createObjectStore("events",{keyPath:"id"});if(!d.objectStoreNames.contains("groups"))d.createObjectStore("groups",{keyPath:"id"});if(!d.objectStoreNames.contains("audios"))d.createObjectStore("audios",{keyPath:"id"});};q.onsuccess=()=>{db=q.result;resolve(db);};q.onerror=()=>reject(q.error);});}
 function all(s){return new Promise((resolve,reject)=>{const q=db.transaction(s,"readonly").objectStore(s).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error);});}
@@ -13,6 +13,11 @@ function size(n){return n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/104857
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();}
 $("score-create").onclick=()=>show("score-create-view");$("score-open").onclick=()=>show("score-open-view");
 document.querySelectorAll("[data-score-back]").forEach(b=>b.onclick=back);
+$("score-create").onclick=()=>show("score-create-view");
+$("score-import-home").onclick=()=>$("score-file-input").click();
+$("score-library-home").onclick=()=>show("score-library-view");
+$("score-groups-home").onclick=()=>show("score-groups-view");
+$("score-events-home").onclick=()=>show("score-events-view");
 $("score-import").onclick=()=>$("score-file-input").click();$("score-library").onclick=()=>show("score-library-view");$("score-events").onclick=()=>show("score-events-view");$("score-groups").onclick=()=>show("score-groups-view");
 $("score-file-input").onchange=async e=>{const files=Array.from(e.target.files||[]);for(const f of files)await save("scores",{id:id(),name:f.name,type:f.type||"application/octet-stream",size:f.size,blob:f,category:"Outras",eventId:"",groupId:"",addedAt:new Date().toISOString()});e.target.value="";await refresh();toast(files.length+" arquivo(s) adicionado(s) à Biblioteca.");show("score-library-view");};
 function renderLibrary(){const query=$("score-search").value.trim().toLocaleLowerCase("pt-BR"),cat=$("score-category-filter").value,ev=$("score-event-filter").value,group=$("score-group-filter").value;
