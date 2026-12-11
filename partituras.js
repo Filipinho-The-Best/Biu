@@ -35,5 +35,67 @@ $("score-add-group").onclick=()=>createFolder("groups","score-group-form","score
 function renderEvents(){const target=$("score-events-list");if(!events.length){target.innerHTML='<div class="panel"><p class="muted">Nenhum evento cadastrado. Use “Novo evento” para criar suas próprias pastas.</p></div>';return;}target.innerHTML=events.map(e=>'<article class="score-event-card"><div class="score-event-symbol">♫</div><div class="score-event-info"><strong>'+esc(e.name)+'</strong><small>'+(e.date?new Date(e.date+"T12:00:00").toLocaleDateString("pt-BR")+" · ":"")+records.filter(r=>r.eventId===e.id).length+' partitura(s)</small></div><button class="score-small-button" data-filter-event="'+esc(e.id)+'">Ver partituras</button><button class="score-small-button danger" data-remove-event="'+esc(e.id)+'">Excluir</button></article>').join("");target.querySelectorAll("[data-filter-event]").forEach(b=>b.onclick=()=>{show("score-library-view");$("score-event-filter").value=b.dataset.filterEvent;renderLibrary();});target.querySelectorAll("[data-remove-event]").forEach(b=>b.onclick=async()=>{if(confirm("Excluir este evento? As partituras serão mantidas na Biblioteca.")){const key=b.dataset.removeEvent;await remove("events",key);for(const r of records.filter(x=>x.eventId===key)){r.eventId="";await save("scores",r);}await refresh();renderEvents();renderHomeEvents();}});}
 function renderGroups(){const target=$("score-groups-list");if(!groups.length){target.innerHTML='<div class="panel"><p class="muted">Nenhum órgão cadastrado. Crie uma pasta para cada grupo específico.</p></div>';return;}target.innerHTML=groups.map(g=>'<article class="score-event-card"><div class="score-event-symbol">♟</div><div class="score-event-info"><strong>'+esc(g.name)+'</strong><small>'+records.filter(r=>r.groupId===g.id).length+' partitura(s)</small></div><button class="score-small-button" data-filter-group="'+esc(g.id)+'">Ver partituras</button><button class="score-small-button danger" data-remove-group="'+esc(g.id)+'">Excluir</button></article>').join("");target.querySelectorAll("[data-filter-group]").forEach(b=>b.onclick=()=>{show("score-library-view");$("score-group-filter").value=b.dataset.filterGroup;renderLibrary();});target.querySelectorAll("[data-remove-group]").forEach(b=>b.onclick=async()=>{if(confirm("Excluir este órgão? As partituras serão mantidas na Biblioteca.")){const key=b.dataset.removeGroup;await remove("groups",key);for(const r of records.filter(x=>x.groupId===key)){r.groupId="";await save("scores",r);}await refresh();renderGroups();}});}
 function renderHomeEvents(){const target=$("home-events-list");if(!target)return;const today=new Date().toISOString().slice(0,10),upcoming=events.filter(e=>!e.date||e.date>=today).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));if(!upcoming.length){target.innerHTML='<p class="muted">Nenhum evento futuro cadastrado. Seus eventos aparecerão aqui quando você criar.</p>';return;}target.innerHTML=upcoming.slice(0,5).map(e=>{const date=e.date?new Date(e.date+"T12:00:00"):null;return '<div class="home-event-row"><div class="home-event-date"><strong>'+(date?date.getDate():"♪")+'</strong><small>'+(date?date.toLocaleDateString("pt-BR",{month:"short"}):"Sem data")+'</small></div><div class="home-event-name"><strong>'+esc(e.name)+'</strong><small>'+records.filter(r=>r.eventId===e.id).length+' partitura(s) vinculada(s)</small></div><button class="home-event-open" data-home-event="'+esc(e.id)+'">Abrir</button></div>';}).join("");target.querySelectorAll("[data-home-event]").forEach(b=>b.onclick=()=>{show("score-library-view");$("score-event-filter").value=b.dataset.homeEvent;renderLibrary();document.querySelector('[data-page="partituras"]').click();});}
+
+const pitchNames=["C4","D4","E4","F4","G4","A4","B4","C5","D5","E5","F5","G5","A5","B5","C6"];
+const pitchLabels={C4:"Dó",D4:"Ré",E4:"Mi",F4:"Fá",G4:"Sol",A4:"Lá",B4:"Si",C5:"Dó",D5:"Ré",E5:"Mi",F5:"Fá",G5:"Sol",A5:"Lá",B5:"Si",C6:"Dó"};
+let scoreNotes=[],scoreMode="staff",scoreDuration="quarter";
+const staff=$("score-staff"),staffNS="http://www.w3.org/2000/svg";
+function noteY(pitch){return 190-pitchNames.indexOf(pitch)*10;}
+function svgEl(tag,attrs={}){const n=document.createElementNS(staffNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n;}
+function drawStaff(){
+  if(!staff)return;staff.innerHTML="";
+  for(let y=70;y<=150;y+=20)staff.appendChild(svgEl("line",{x1:34,y1:y,x2:870,y2:y,stroke:"#514b63","stroke-width":"1.5"}));
+  staff.appendChild(svgEl("text",{x:38,y:143,fill:"#7658d6","font-size":"78","font-family":"serif"})).textContent="𝄞";
+  staff.appendChild(svgEl("text",{x:820,y:38,fill:"#89869a","font-size":"12","text-anchor":"end"})).textContent=scoreNotes.length+" nota(s)";
+  scoreNotes.forEach((n,i)=>{
+    const x=112+i*48,y=noteY(n.pitch);
+    if(y<70||y>150){for(let ly= y<70?60:y>150?160:0; y<70?ly>=y:ly<=y; ly+=y<70?-20:20)staff.appendChild(svgEl("line",{x1:x-13,y1:ly,x2:x+13,y2:ly,stroke:"#514b63","stroke-width":"1.4"}));}
+    const hollow=n.duration==="half"||n.duration==="whole";
+    staff.appendChild(svgEl("ellipse",{cx:x,cy:y,rx:10,ry:7,fill:hollow?"#fff":"#302653",stroke:"#302653","stroke-width":"2",transform:"rotate(-18 "+x+" "+y+")"}));
+    if(n.duration!=="whole"){staff.appendChild(svgEl("line",{x1:x+8,y1:y,x2:x+8,y2:y-42,stroke:"#302653","stroke-width":"2"}));}
+    if(n.duration==="eighth"){staff.appendChild(svgEl("path",{d:`M ${x+8} ${y-42} q 22 8 10 25`,fill:"none",stroke:"#302653","stroke-width":"2"}));}
+    staff.appendChild(svgEl("title")).textContent=pitchLabels[n.pitch]+" "+n.pitch;
+  });
+}
+function addScoreNote(pitch,xPos){
+  if(!pitchNames.includes(pitch))return;
+  const nextX=112+scoreNotes.length*48;
+  scoreNotes.push({pitch,duration:scoreDuration,x:Number.isFinite(xPos)?xPos:nextX});
+  drawStaff();
+}
+function setScoreMode(mode){
+  scoreMode=mode;$("score-keyboard").hidden=mode!=="keys";staff.classList.toggle("staff-active",mode==="staff");
+  document.querySelectorAll("[data-score-mode]").forEach(b=>b.classList.toggle("active",b.dataset.scoreMode===mode));
+  $("score-editor-help").textContent=mode==="staff"?"Toque na pauta para posicionar as notas. A altura define a nota e a posição horizontal define a sequência.":"Use o teclado abaixo para inserir as notas em sequência.";
+}
+document.querySelectorAll("[data-score-mode]").forEach(b=>b.onclick=()=>setScoreMode(b.dataset.scoreMode));
+$("score-note-duration").onchange=e=>scoreDuration=e.target.value;
+document.querySelectorAll("[data-pitch]").forEach(b=>b.onclick=()=>addScoreNote(b.dataset.pitch));
+staff?.addEventListener("click",e=>{
+  if(scoreMode!=="staff")return;
+  const r=staff.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900,y=(e.clientY-r.top)/r.height*220;
+  const index=Math.max(0,Math.min(pitchNames.length-1,Math.round((190-y)/10)));
+  addScoreNote(pitchNames[index],Math.max(112,Math.min(820,x)));
+});
+$("score-undo").onclick=()=>{scoreNotes.pop();drawStaff();};
+$("score-clear").onclick=()=>{if(scoreNotes.length&&confirm("Limpar todas as notas desta pauta?")){scoreNotes=[];drawStaff();}};
+function makeScoreSvg(){
+  const title=esc($("score-editor-title").value.trim()||"Minha partitura"),author=esc($("score-editor-author").value.trim());
+  const noteMarkup=scoreNotes.map((n,i)=>{const x=112+i*48,y=noteY(n.pitch),hollow=n.duration==="half"||n.duration==="whole";return (y<70||y>150?'<line x1="'+(x-13)+'" y1="'+(y<70?60:160)+'" x2="'+(x+13)+'" y2="'+(y<70?60:160)+'" stroke="#222"/>':"")+'<ellipse cx="'+x+'" cy="'+y+'" rx="10" ry="7" fill="'+(hollow?"white":"#222")+'" stroke="#222" stroke-width="2" transform="rotate(-18 '+x+' '+y+')"/>'+(n.duration!=="whole"?'<line x1="'+(x+8)+'" y1="'+y+'" x2="'+(x+8)+'" y2="'+(y-42)+'" stroke="#222" stroke-width="2"/>':"")+(n.duration==="eighth"?'<path d="M '+(x+8)+' '+(y-42)+' q 22 8 10 25" fill="none" stroke="#222" stroke-width="2"/>':"");}).join("");
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 900 315"><rect width="900" height="315" fill="white"/><text x="40" y="34" font-family="Arial" font-size="22" font-weight="bold">'+title+'</text><text x="40" y="54" font-family="Arial" font-size="12">'+author+'</text>'+[70,90,110,130,150].map(y=>'<line x1="34" y1="'+y+'" x2="870" y2="'+y+'" stroke="#222" stroke-width="1.5"/>').join("")+'<text x="38" y="143" font-size="78" fill="#222">𝄞</text>'+noteMarkup+'</svg>';
+}
+function exportCreatedScore(){
+  const blob=new Blob([makeScoreSvg()],{type:"image/svg+xml"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=(($("score-editor-title").value.trim()||"partitura").replace(/[^a-z0-9-_ ]/gi,"").trim()||"partitura")+".svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("score-export-created").onclick=exportCreatedScore;
+$("score-save-created").onclick=async()=>{
+  if(!db){toast("Aguarde o carregamento da biblioteca.");return;}
+  if(!scoreNotes.length){toast("Adicione pelo menos uma nota antes de salvar.");return;}
+  const title=$("score-editor-title").value.trim()||"Minha partitura",blob=new Blob([makeScoreSvg()],{type:"image/svg+xml"});
+  try{await save("scores",{id:id(),name:title+".svg",type:"image/svg+xml",size:blob.size,blob,category:"Instrumental",eventId:"",groupId:"",addedAt:new Date().toISOString()});await refresh();toast("Partitura salva na Biblioteca!");show("score-library-view");}
+  catch(e){toast("Não foi possível salvar a partitura neste dispositivo.");}
+};
+drawStaff();
 openDb().then(async()=>{await refresh();renderHomeEvents();}).catch(()=>toast("Não foi possível abrir o armazenamento local neste navegador."));
 })();
