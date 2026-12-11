@@ -3,14 +3,39 @@ const navItems = [...document.querySelectorAll(".nav-item[data-page]")];
 const pages = [...document.querySelectorAll(".page")];
 const breadcrumb = document.getElementById("breadcrumbCurrent");
 const sidebar = document.getElementById("sidebar");
-function showPage(name){
+function showPage(name,addHistory=true){
   if(!pageNames[name]) return;
+  const current=pages.find(page=>page.classList.contains("active"))?.id.replace("page-","");
+  if(addHistory && current!==name) history.pushState({biu:true,page:name},"","");
   pages.forEach(page=>page.classList.toggle("active",page.id===`page-${name}`));
   navItems.forEach(item=>item.classList.toggle("active",item.dataset.page===name));
   breadcrumb.textContent=pageNames[name];
   sidebar.classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
 }
+// Mantém o botão Voltar dentro do BIU em vez de fechar o aplicativo.
+history.pushState({biu:true,page:"inicio"},"","");
+window.addEventListener("popstate",()=>{
+  const scoreSub=document.querySelector(".score-subview:not([hidden])");
+  const audioSub=document.querySelector("#page-biblioteca .score-subview:not([hidden])");
+  if(scoreSub){
+    document.querySelector("[data-score-back]")?.click();
+    history.pushState({biu:true,page:"partituras"},"","");
+    return;
+  }
+  if(audioSub){
+    document.querySelector("[data-audio-back]")?.click();
+    history.pushState({biu:true,page:"biblioteca"},"","");
+    return;
+  }
+  const target=history.state?.page;
+  if(target && pageNames[target]) showPage(target,false);
+  else {
+    const active=pages.find(page=>page.classList.contains("active"))?.id.replace("page-","");
+    if(active && active!=="inicio") showPage("inicio",false);
+    history.pushState({biu:true,page:"inicio"},"","");
+  }
+});
 navItems.forEach(item=>item.addEventListener("click",()=>showPage(item.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.go)));
 document.getElementById("menuToggle").addEventListener("click",()=>sidebar.classList.toggle("open"));
