@@ -40,7 +40,7 @@ const pitchNames=["C4","D4","E4","F4","G4","A4","B4","C5","D5","E5","F5","G5","A
 const pitchLabels={C4:"Dó",D4:"Ré",E4:"Mi",F4:"Fá",G4:"Sol",A4:"Lá",B4:"Si",C5:"Dó",D5:"Ré",E5:"Mi",F5:"Fá",G5:"Sol",A5:"Lá",B5:"Si",C6:"Dó"};
 let scoreNotes=[],scoreMode="staff",scoreDuration="quarter";
 const staff=$("score-staff"),staffNS="http://www.w3.org/2000/svg";
-function noteY(pitch){return 190-pitchNames.indexOf(pitch)*10;}
+function noteY(pitch){return 170-pitchNames.indexOf(pitch)*10;}
 function svgEl(tag,attrs={}){const n=document.createElementNS(staffNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n;}
 function drawStaff(){
   if(!staff)return;staff.innerHTML="";
@@ -48,7 +48,7 @@ function drawStaff(){
   staff.appendChild(svgEl("text",{x:38,y:143,fill:"#7658d6","font-size":"78","font-family":"serif"})).textContent="𝄞";
   staff.appendChild(svgEl("text",{x:820,y:38,fill:"#89869a","font-size":"12","text-anchor":"end"})).textContent=scoreNotes.length+" nota(s)";
   scoreNotes.forEach((n,i)=>{
-    const x=112+i*48,y=noteY(n.pitch);
+    const x=n.x||112+i*48,y=noteY(n.pitch);
     if(y<70||y>150){for(let ly= y<70?60:y>150?160:0; y<70?ly>=y:ly<=y; ly+=y<70?-20:20)staff.appendChild(svgEl("line",{x1:x-13,y1:ly,x2:x+13,y2:ly,stroke:"#514b63","stroke-width":"1.4"}));}
     const hollow=n.duration==="half"||n.duration==="whole";
     staff.appendChild(svgEl("ellipse",{cx:x,cy:y,rx:10,ry:7,fill:hollow?"#fff":"#302653",stroke:"#302653","stroke-width":"2",transform:"rotate(-18 "+x+" "+y+")"}));
@@ -60,7 +60,7 @@ function drawStaff(){
 function addScoreNote(pitch,xPos){
   if(!pitchNames.includes(pitch))return;
   const nextX=112+scoreNotes.length*48;
-  scoreNotes.push({pitch,duration:scoreDuration,x:Number.isFinite(xPos)?xPos:nextX});
+  scoreNotes.push({pitch,duration:scoreDuration,x:Number.isFinite(xPos)?Math.max(90,Math.min(840,xPos)):nextX});
   drawStaff();
 }
 function setScoreMode(mode){
@@ -74,14 +74,14 @@ document.querySelectorAll("[data-pitch]").forEach(b=>b.onclick=()=>addScoreNote(
 staff?.addEventListener("click",e=>{
   if(scoreMode!=="staff")return;
   const r=staff.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900,y=(e.clientY-r.top)/r.height*220;
-  const index=Math.max(0,Math.min(pitchNames.length-1,Math.round((190-y)/10)));
+  const index=Math.max(0,Math.min(pitchNames.length-1,Math.round((170-y)/10)));
   addScoreNote(pitchNames[index],Math.max(112,Math.min(820,x)));
 });
 $("score-undo").onclick=()=>{scoreNotes.pop();drawStaff();};
 $("score-clear").onclick=()=>{if(scoreNotes.length&&confirm("Limpar todas as notas desta pauta?")){scoreNotes=[];drawStaff();}};
 function makeScoreSvg(){
   const title=esc($("score-editor-title").value.trim()||"Minha partitura"),author=esc($("score-editor-author").value.trim());
-  const noteMarkup=scoreNotes.map((n,i)=>{const x=112+i*48,y=noteY(n.pitch),hollow=n.duration==="half"||n.duration==="whole";return (y<70||y>150?'<line x1="'+(x-13)+'" y1="'+(y<70?60:160)+'" x2="'+(x+13)+'" y2="'+(y<70?60:160)+'" stroke="#222"/>':"")+'<ellipse cx="'+x+'" cy="'+y+'" rx="10" ry="7" fill="'+(hollow?"white":"#222")+'" stroke="#222" stroke-width="2" transform="rotate(-18 '+x+' '+y+')"/>'+(n.duration!=="whole"?'<line x1="'+(x+8)+'" y1="'+y+'" x2="'+(x+8)+'" y2="'+(y-42)+'" stroke="#222" stroke-width="2"/>':"")+(n.duration==="eighth"?'<path d="M '+(x+8)+' '+(y-42)+' q 22 8 10 25" fill="none" stroke="#222" stroke-width="2"/>':"");}).join("");
+  const noteMarkup=scoreNotes.map((n,i)=>{const x=n.x||112+i*48,y=noteY(n.pitch),hollow=n.duration==="half"||n.duration==="whole";return (y<70||y>150?'<line x1="'+(x-13)+'" y1="'+(y<70?60:160)+'" x2="'+(x+13)+'" y2="'+(y<70?60:160)+'" stroke="#222"/>':"")+'<ellipse cx="'+x+'" cy="'+y+'" rx="10" ry="7" fill="'+(hollow?"white":"#222")+'" stroke="#222" stroke-width="2" transform="rotate(-18 '+x+' '+y+')"/>'+(n.duration!=="whole"?'<line x1="'+(x+8)+'" y1="'+y+'" x2="'+(x+8)+'" y2="'+(y-42)+'" stroke="#222" stroke-width="2"/>':"")+(n.duration==="eighth"?'<path d="M '+(x+8)+' '+(y-42)+' q 22 8 10 25" fill="none" stroke="#222" stroke-width="2"/>':"");}).join("");
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 900 315"><rect width="900" height="315" fill="white"/><text x="40" y="34" font-family="Arial" font-size="22" font-weight="bold">'+title+'</text><text x="40" y="54" font-family="Arial" font-size="12">'+author+'</text>'+[70,90,110,130,150].map(y=>'<line x1="34" y1="'+y+'" x2="870" y2="'+y+'" stroke="#222" stroke-width="1.5"/>').join("")+'<text x="38" y="143" font-size="78" fill="#222">𝄞</text>'+noteMarkup+'</svg>';
 }
 function exportCreatedScore(){
