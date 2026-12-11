@@ -13,28 +13,29 @@ function showPage(name,addHistory=true){
   sidebar.classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
 }
-// Mantém o botão Voltar dentro do BIU em vez de fechar o aplicativo.
-history.pushState({biu:true,page:"inicio"},"","");
+// Mantém uma entrada de segurança no histórico para o botão Voltar do Android.
+function pushBiuGuard(page){
+  try { history.pushState({biu:true,page:page||"inicio",guard:true},"",location.href); } catch {}
+}
+pushBiuGuard("inicio");
 window.addEventListener("popstate",()=>{
   const scoreSub=document.querySelector("#page-partituras .score-subview:not([hidden])");
   const audioSub=document.querySelector("#page-biblioteca .score-subview:not([hidden])");
   if(scoreSub){
-    document.querySelector("[data-score-back]")?.click();
-    history.pushState({biu:true,page:"partituras"},"","");
+    document.querySelector("#page-partituras [data-score-back]")?.click();
+    pushBiuGuard("partituras");
     return;
   }
   if(audioSub){
-    document.querySelector("[data-audio-back]")?.click();
-    history.pushState({biu:true,page:"biblioteca"},"","");
+    document.querySelector("#page-biblioteca [data-audio-back]")?.click();
+    pushBiuGuard("biblioteca");
     return;
   }
   const target=history.state?.page;
   if(target && pageNames[target]) showPage(target,false);
-  else {
-    const active=pages.find(page=>page.classList.contains("active"))?.id.replace("page-","");
-    if(active && active!=="inicio") showPage("inicio",false);
-    history.pushState({biu:true,page:"inicio"},"","");
-  }
+  else showPage("inicio",false);
+  // Recria a proteção após cada retorno, inclusive quando já está na tela inicial.
+  pushBiuGuard(target && pageNames[target] ? target : "inicio");
 });
 navItems.forEach(item=>item.addEventListener("click",()=>showPage(item.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.go)));
