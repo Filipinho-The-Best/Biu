@@ -11,14 +11,13 @@ function back(){views.forEach(v=>$(v).hidden=true);home.hidden=false;}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function size(n){return n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB";}
 function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();}
-$("score-create").onclick=()=>show("score-create-view");$("score-open").onclick=()=>show("score-open-view");
 document.querySelectorAll("[data-score-back]").forEach(b=>b.onclick=back);
 $("score-create").onclick=()=>show("score-create-view");
 $("score-import-home").onclick=()=>$("score-file-input").click();
 $("score-library-home").onclick=()=>show("score-library-view");
 $("score-groups-home").onclick=()=>show("score-groups-view");
 $("score-events-home").onclick=()=>show("score-events-view");
-$("score-import").onclick=()=>$("score-file-input").click();$("score-library").onclick=()=>show("score-library-view");$("score-events").onclick=()=>show("score-events-view");$("score-groups").onclick=()=>show("score-groups-view");
+
 $("score-file-input").onchange=async e=>{const files=Array.from(e.target.files||[]);for(const f of files)await save("scores",{id:id(),name:f.name,type:f.type||"application/octet-stream",size:f.size,blob:f,category:"Outras",eventId:"",groupId:"",addedAt:new Date().toISOString()});e.target.value="";await refresh();toast(files.length+" arquivo(s) adicionado(s) à Biblioteca.");show("score-library-view");};
 function renderLibrary(){const query=$("score-search").value.trim().toLocaleLowerCase("pt-BR"),cat=$("score-category-filter").value,ev=$("score-event-filter").value,group=$("score-group-filter").value;
 $("score-event-filter").innerHTML='<option value="">Todos os eventos</option>'+events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join("");$("score-event-filter").value=ev;
