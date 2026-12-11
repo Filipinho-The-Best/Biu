@@ -21,3 +21,26 @@ function toast(message){const el=document.getElementById("toast");el.textContent
 document.querySelectorAll("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
 document.getElementById("helpButton").addEventListener("click",()=>toast("BIU está em sua primeira versão de interface. Novas ferramentas serão adicionadas por etapas."));
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
+
+
+// Menu radial opcional para navegação no celular.
+const navStyleSelect = document.getElementById("navStyleSelect");
+const radialNav = document.getElementById("radialNav");
+const radialTrigger = document.getElementById("radialTrigger");
+const radialOptions = [...document.querySelectorAll(".radial-option")];
+let radialOpen=false, radialDragging=false, radialPointerId=null, radialStart=null, radialLongPress=null, radialMoved=false;
+function closeRadialMenu(){radialOpen=false;radialDragging=false;radialNav?.classList.remove("open","dragging");radialTrigger?.setAttribute("aria-expanded","false");radialOptions.forEach(o=>o.classList.remove("selected"));}
+function openRadialMenu(){radialOpen=true;radialNav.classList.add("open");radialTrigger.setAttribute("aria-expanded","true");}
+function applyMobileNavStyle(style){const value=style==="sidebar"?"sidebar":"radial";document.body.dataset.mobileNav=value;if(navStyleSelect)navStyleSelect.value=value;try{localStorage.setItem("biu-mobile-nav-style",value)}catch{}closeRadialMenu();}
+function radialIndexFromPoint(x,y){const r=radialTrigger.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);if(Math.hypot(dx,dy)<38)return -1;const a=(Math.atan2(dx,-dy)+Math.PI*2)%(Math.PI*2);return Math.round(a/(Math.PI/4))%8;}
+function highlightRadial(i){radialOptions.forEach((o,n)=>o.classList.toggle("selected",n===i));}
+function chooseRadial(i){if(i<0||i>=radialOptions.length)return;const page=radialOptions[i].dataset.radialPage;closeRadialMenu();showPage(page);}
+radialOptions.forEach((o,i)=>o.addEventListener("click",()=>chooseRadial(i)));
+navStyleSelect?.addEventListener("change",()=>applyMobileNavStyle(navStyleSelect.value));
+let initialStyle="radial";try{initialStyle=localStorage.getItem("biu-mobile-nav-style")||"radial"}catch{}applyMobileNavStyle(initialStyle);
+radialTrigger?.addEventListener("pointerdown",e=>{if(document.body.dataset.mobileNav!=="radial")return;e.preventDefault();radialPointerId=e.pointerId;radialStart={x:e.clientX,y:e.clientY};radialMoved=false;radialDragging=false;radialTrigger.setPointerCapture?.(e.pointerId);radialLongPress=setTimeout(()=>{if(radialPointerId===e.pointerId){radialDragging=true;radialMoved=true;openRadialMenu();radialNav.classList.add("dragging");highlightRadial(radialIndexFromPoint(radialStart.x,radialStart.y));}},230);});
+radialTrigger?.addEventListener("pointermove",e=>{if(radialPointerId!==e.pointerId||!radialStart)return;const d=Math.hypot(e.clientX-radialStart.x,e.clientY-radialStart.y);if(d>9){radialMoved=true;if(radialLongPress){clearTimeout(radialLongPress);radialLongPress=null;}if(radialDragging)highlightRadial(radialIndexFromPoint(e.clientX,e.clientY));}});
+function finishRadial(e){if(radialPointerId!==e.pointerId)return;if(radialLongPress){clearTimeout(radialLongPress);radialLongPress=null;}if(radialDragging){const i=radialIndexFromPoint(e.clientX,e.clientY);radialPointerId=null;radialStart=null;if(i>=0)chooseRadial(i);else closeRadialMenu();return;}radialPointerId=null;radialStart=null;if(!radialMoved){if(radialOpen)closeRadialMenu();else openRadialMenu();}}
+radialTrigger?.addEventListener("pointerup",finishRadial);
+radialTrigger?.addEventListener("pointercancel",()=>{if(radialLongPress)clearTimeout(radialLongPress);radialPointerId=null;radialStart=null;closeRadialMenu();});
+document.addEventListener("pointerdown",e=>{if(radialOpen&&!radialNav.contains(e.target))closeRadialMenu();});
