@@ -107,3 +107,13 @@
 .pdf-viewer-content canvas{display:block;max-width:none;background:#fff;box-shadow:0 4px 22px #0005}
 .pdf-loading{margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:13px;line-height:1.6}
 @media(max-width:480px){.pdf-viewer-header{gap:8px;padding:8px}.pdf-viewer-header strong{font-size:11px}.pdf-viewer-toolbar{gap:5px;padding:7px}.pdf-viewer-toolbar button{min-width:32px;padding:6px}.pdf-viewer-content{padding:8px}}
+
+/* Acesso direto às ações principais de Partituras */
+.score-home-actions{margin:18px 0 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.score-home-actions .score-open-option{min-height:118px;padding:16px 10px}
+.score-home-actions .score-open-option strong{font-size:13px}
+@media(max-width:760px){
+  .score-home-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+  .score-home-actions .score-open-option{min-height:104px;padding:13px 8px}
+  .score-home-actions .score-open-option>span{width:38px;height:38px}
+}
