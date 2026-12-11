@@ -16,7 +16,7 @@ function showPage(name,addHistory=true){
 // Mantém o botão Voltar dentro do BIU em vez de fechar o aplicativo.
 history.pushState({biu:true,page:"inicio"},"","");
 window.addEventListener("popstate",()=>{
-  const scoreSub=document.querySelector(".score-subview:not([hidden])");
+  const scoreSub=document.querySelector("#page-partituras .score-subview:not([hidden])");
   const audioSub=document.querySelector("#page-biblioteca .score-subview:not([hidden])");
   if(scoreSub){
     document.querySelector("[data-score-back]")?.click();
