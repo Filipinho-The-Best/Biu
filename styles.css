@@ -67,3 +67,25 @@
 .home-function-grid{max-width:900px;margin:34px auto 0;gap:14px}
 .home-function-grid .score-open-option{min-height:132px}
 @media(max-width:760px){.home-function-grid{margin:12px auto 0;gap:10px}.home-function-grid .score-open-option{min-height:68px;padding:12px 16px}}
+
+/* Editor funcional de partituras */
+.score-editor{display:grid;gap:16px;margin:12px 0 28px;padding:18px}
+.score-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score-editor-fields label,.score-editor-toolbar label{display:grid;gap:6px;color:#6f687f;font-size:10px;font-weight:700}
+.score-editor-fields input,.score-editor-toolbar select{width:100%;min-width:0;border:1px solid #eae6f1;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:12px 'DM Sans'}
+.score-editor-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.score-editor-toolbar label{min-width:150px}
+.score-editor-modes{display:flex;gap:7px;flex-wrap:wrap}
+.score-mode{border:1px solid #e8e2f3;border-radius:9px;background:#fff;color:#6e6680;padding:10px 13px;font:600 10px 'DM Sans'}
+.score-mode.active{background:#7658d6;color:#fff;border-color:#7658d6}
+.score-staff-wrap{overflow-x:auto;border:1px solid #eeeaf7;border-radius:12px;background:#fff;padding:8px;touch-action:pan-x}
+#score-staff{display:block;width:100%;min-width:620px;height:auto;cursor:crosshair}
+#score-staff.staff-active{cursor:crosshair}
+.score-keyboard{display:grid;gap:10px}
+.score-note-keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.score-note-keys button{border:1px solid #e8e2f3;border-radius:9px;background:#fff;color:#51466f;padding:12px 4px;font:700 12px 'DM Sans'}
+.score-note-keys button:active{background:#7658d6;color:#fff}
+.score-editor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.score-editor-actions>span{flex:1}
+.score-editor-actions .primary-button{padding:10px 12px}
+@media(max-width:600px){.score-editor-fields{grid-template-columns:1fr}.score-note-keys{grid-template-columns:repeat(4,minmax(0,1fr))}.score-editor-actions>span{display:none}.score-editor-actions button{flex:1}}
