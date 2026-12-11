@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171329">
+  <meta name="description" content="BIU — Sua música. Seu aprendizado. Seu espaço.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/biu-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>BIU — Plataforma Musical</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="BIU início">
+        <span class="brand-mark">♪</span>
+        <span class="brand-name">biu<span>.</span><small>PLATAFORMA MUSICAL</small></span>
+      </a>
+      <div class="profile-mini">
+        <div class="avatar">P</div>
+        <div><strong>Professor</strong><small>Seu espaço musical</small></div>
+        <span class="online-dot"></span>
+      </div>
+      <p class="nav-label">MENU PRINCIPAL</p>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-page="inicio"><span>⌂</span> Visão geral</button>
+        <button class="nav-item" data-page="alunos"><span>♧</span> Meus alunos <b class="nav-count">0</b></button>
+        <button class="nav-item" data-page="agenda"><span>▦</span> Agenda</button>
+        <button class="nav-item" data-page="tarefas"><span>☷</span> Tarefas</button>
+      </nav>
+      <p class="nav-label library-label">ESPAÇO MUSICAL</p>
+      <nav class="main-nav" aria-label="Ferramentas musicais">
+        <button class="nav-item" data-page="partituras"><span>♬</span> Partituras</button>
+        <button class="nav-item" data-page="cifras"><span>♫</span> Cifras</button>
+        <button class="nav-item" data-page="biblioteca"><span>▤</span> Biblioteca MP3</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-page="configuracoes"><span>⚙</span> Configurações</button>
+        <div class="sidebar-note"><span>♫</span><p><strong>Um passo de cada vez.</strong><br>Todo grande músico já foi iniciante.</p></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">BIU <span>/</span> <strong id="breadcrumbCurrent">Visão geral</strong></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <button class="icon-button" id="helpButton" aria-label="Ajuda">?</button>
+          <div class="avatar avatar-small">P</div>
+        </div>
+      </header>
+
+      <section class="page active" id="page-inicio">
+        <div class="welcome-row">
+          <div><p class="eyebrow">QUINTA-FEIRA · SEU ESPAÇO MUSICAL</p><h1>Olá, professor! <span>♪</span></h1><p class="muted">Tudo pronto para fazer a música acontecer hoje?</p></div>
+          <button class="primary-button" data-go="agenda">＋ Organizar minhas aulas</button>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-copy"><span class="hero-kicker">BEM-VINDO AO BIU</span><h2>Sua música.<br><em>Seu aprendizado.</em><br>Seu espaço.</h2><p>Organize suas aulas, acompanhe seus alunos e mantenha todo o seu material musical em um só lugar.</p><button class="light-button" data-go="alunos">Conhecer meu espaço <span>→</span></button></div>
+          <div class="hero-art" aria-hidden="true"><div class="music-orbit orbit-one"></div><div class="music-orbit orbit-two"></div><span class="big-note">♫</span><span class="small-note note-a">♪</span><span class="small-note note-b">♬</span><span class="art-spark spark-a">✳</span><span class="art-spark spark-b">✦</span></div>
+        </div>
+
+        <div class="section-heading"><div><h2>Seu resumo</h2><p class="muted">O panorama da sua atividade</p></div><span class="period-chip">VISÃO GERAL</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon purple">♧</div><div><span>Alunos cadastrados</span><strong>0</strong><small>Seu time de aprendizagem</small></div></article>
+          <article class="stat-card"><div class="stat-icon peach">▦</div><div><span>Aulas agendadas</span><strong>0</strong><small>Próximos encontros</small></div></article>
+          <article class="stat-card"><div class="stat-icon mint">☷</div><div><span>Tarefas pendentes</span><strong>0</strong><small>Atividades para acompanhar</small></div></article>
+          <article class="stat-card"><div class="stat-icon blue">♫</div><div><span>Materiais salvos</span><strong>0</strong><small>Seu acervo musical</small></div></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel next-panel"><div class="panel-heading"><div><h3>Próximas aulas</h3><p class="muted">Sua agenda de ensino</p></div><button class="text-button" data-go="agenda">Ver agenda →</button></div><div class="empty-state"><div class="empty-illustration">▦</div><strong>Sua agenda começa aqui</strong><p>Adicione seus horários para manter todas as aulas organizadas.</p><button class="outline-button" data-go="agenda">＋ Adicionar primeira aula</button></div></article>
+          <article class="panel shortcuts-panel"><div class="panel-heading"><div><h3>Acesso rápido</h3><p class="muted">O que você quer fazer?</p></div></div><div class="shortcut-list"><button class="shortcut" data-go="partituras"><span class="shortcut-icon lavender">♬</span><span><strong>Criar partitura</strong><small>Escreva suas composições</small></span><b>→</b></button><button class="shortcut" data-go="cifras"><span class="shortcut-icon peach">♫</span><span><strong>Montar cifra</strong><small>Organize acordes e letras</small></span><b>→</b></button><button class="shortcut" data-go="tarefas"><span class="shortcut-icon mint">☷</span><span><strong>Enviar tarefa</strong><small>Prepare uma atividade</small></span><b>→</b></button><button class="shortcut" data-go="biblioteca"><span class="shortcut-icon blue">▤</span><span><strong>Adicionar MP3</strong><small>Organize seu repertório</small></span><b>→</b></button></div></article>
+        </div>
+        <footer>Feito para ensinar, aprender e viver música. <strong>BIU ♪</strong></footer>
+      </section>
+
+      <section class="page" id="page-alunos"><div class="page-heading"><div><p class="eyebrow">SUA COMUNIDADE MUSICAL</p><h1>Meus alunos</h1><p class="muted">Acompanhe quem está aprendendo com você.</p></div><button class="primary-button" data-toast="O cadastro de alunos será ativado na próxima etapa.">＋ Adicionar aluno</button></div><div class="panel empty-page"><div class="empty-illustration">♧</div><h3>Seu primeiro aluno vai aparecer aqui</h3><p>Em breve você poderá cadastrar alunos, organizar turmas e acompanhar a evolução de cada um.</p></div></section>
+      <section class="page" id="page-agenda"><div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO</p><h1>Agenda de aulas</h1><p class="muted">Planeje seus encontros e horários.</p></div><button class="primary-button" data-toast="O agendamento de aulas será ativado na próxima etapa.">＋ Agendar aula</button></div><div class="panel empty-page"><div class="empty-illustration">▦</div><h3>Seus horários, em harmonia</h3><p>Quando a agenda estiver pronta, você poderá marcar aulas, definir duração e consultar seus próximos encontros.</p></div></section>
+      <section class="page" id="page-tarefas"><div class="page-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h1>Tarefas</h1><p class="muted">Crie atividades e acompanhe a prática dos alunos.</p></div><button class="primary-button" data-toast="O envio de tarefas será ativado na próxima etapa.">＋ Nova tarefa</button></div><div class="panel empty-page"><div class="empty-illustration">☷</div><h3>Aprender também é praticar</h3><p>Você poderá enviar exercícios, definir prazos e receber as atividades dos alunos por aqui.</p></div></section>
+      <section class="page" id="page-partituras"><div class="page-heading"><div><p class="eyebrow">CRIAÇÃO MUSICAL</p><h1>Partituras</h1><p class="muted">Crie e organize suas partituras.</p></div><button class="primary-button" data-toast="O editor de partituras será desenvolvido em uma etapa própria.">＋ Nova partitura</button></div><div class="panel empty-page"><div class="empty-illustration">♬</div><h3>Suas ideias viram música aqui</h3><p>Estamos preparando um espaço para escrever, editar, salvar e compartilhar partituras.</p></div></section>
+      <section class="page" id="page-cifras"><div class="page-heading"><div><p class="eyebrow">REPERTÓRIO</p><h1>Cifras</h1><p class="muted">Monte e mantenha suas cifras organizadas.</p></div><button class="primary-button" data-toast="O editor de cifras será desenvolvido em uma etapa própria.">＋ Nova cifra</button></div><div class="panel empty-page"><div class="empty-illustration">♫</div><h3>Seu repertório, do seu jeito</h3><p>Em breve você poderá registrar letras, acordes, tons e compartilhar cifras com seus alunos.</p></div></section>
+      <section class="page" id="page-biblioteca"><div class="page-heading"><div><p class="eyebrow">SEU ACERVO</p><h1>Biblioteca MP3</h1><p class="muted">Um lugar para guardar seus arquivos de áudio.</p></div><button class="primary-button" id="uploadButton">＋ Adicionar MP3</button><input type="file" id="audioInput" accept="audio/mpeg,audio/mp3,audio/*" multiple hidden></div><div class="panel library-panel"><div class="library-intro"><div class="empty-illustration">♫</div><div><h3>Uma biblioteca para ouvir e aprender</h3><p>Selecione arquivos de áudio para testar o player nesta demonstração. Os arquivos ficam apenas neste navegador por enquanto.</p></div></div><div id="audioList" class="audio-list"><p class="muted">Nenhum áudio adicionado nesta sessão.</p></div></div></section>
+      <section class="page" id="page-configuracoes"><div class="page-heading"><div><p class="eyebrow">PERSONALIZAÇÃO</p><h1>Configurações</h1><p class="muted">Ajustes do seu espaço BIU.</p></div></div><div class="panel settings-panel"><div><strong>Perfil do professor</strong><p class="muted">Esta versão inicial está em modo de demonstração.</p></div><div class="setting-row"><span>Nome exibido</span><strong>Professor</strong></div><div class="setting-row"><span>Plataforma</span><strong>BIU · versão inicial</strong></div><div class="setting-row"><span>Armazenamento</span><strong>Local de demonstração</strong></div></div></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
