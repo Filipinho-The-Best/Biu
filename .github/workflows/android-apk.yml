@@ -8,6 +8,7 @@ on:
       - 'styles.css'
       - 'app.js'
       - 'partituras.js'
+      - 'audio.js'
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'assets/**'
