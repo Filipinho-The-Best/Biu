@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id),home=$("score-home"),views=["score-create-view","score-open-view","score-library-view","score-groups-view","score-events-view"],dbName="biu-partituras-db",categories=["Clássica","Coral","Instrumental","Religiosa","Popular","Estudo","Outras"];
-if(!home)return;let db,records=[],events=[],groups=[],activeUrl=null;
+if(!home)return;let db,records=[],events=[],groups=[],activeUrl=null,pdfDocument=null,pdfRecord=null,pdfPage=1,pdfScale=1,pdfRenderTask=null,pdfLibPromise=null;
 function openDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(dbName,3);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("scores"))d.createObjectStore("scores",{keyPath:"id"});if(!d.objectStoreNames.contains("events"))d.createObjectStore("events",{keyPath:"id"});if(!d.objectStoreNames.contains("groups"))d.createObjectStore("groups",{keyPath:"id"});if(!d.objectStoreNames.contains("audios"))d.createObjectStore("audios",{keyPath:"id"});};q.onsuccess=()=>{db=q.result;resolve(db);};q.onerror=()=>reject(q.error);});}
 function all(s){return new Promise((resolve,reject)=>{const q=db.transaction(s,"readonly").objectStore(s).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error);});}
 function save(s,v){return new Promise((resolve,reject)=>{const t=db.transaction(s,"readwrite");t.objectStore(s).put(v);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
@@ -27,7 +27,73 @@ target.querySelectorAll("[data-gr]").forEach(el=>el.onchange=async()=>{const r=r
 target.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>openFile(el.dataset.open));
 target.querySelectorAll("[data-del]").forEach(el=>el.onclick=async()=>{if(confirm("Excluir esta partitura da Biblioteca?")){await remove("scores",el.dataset.del);await refresh();renderLibrary();toast("Arquivo removido.");}});
 }
-function openFile(key){const r=records.find(x=>x.id===key);if(!r)return;if(activeUrl)URL.revokeObjectURL(activeUrl);activeUrl=URL.createObjectURL(r.blob);const w=window.open(activeUrl,"_blank");if(!w){const a=document.createElement("a");a.href=activeUrl;a.download=r.name;a.click();}if(!(r.type==="application/pdf"||r.type.startsWith("image/")))toast("Formato importado. Para visualizar, use um aplicativo compatível.");}
+function loadPdfLibrary(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(pdfLibPromise)return pdfLibPromise;
+  pdfLibPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.onload=()=>{if(!window.pdfjsLib){reject(new Error("PDF.js indisponível"));return;}window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";resolve(window.pdfjsLib);};
+    script.onerror=()=>reject(new Error("Não foi possível carregar o leitor de PDF."));
+    document.head.appendChild(script);
+  });
+  return pdfLibPromise;
+}
+function updatePdfControls(){
+  $("pdfPageLabel").textContent="Página "+pdfPage+" / "+(pdfDocument?.numPages||1);
+  $("pdfPrev").disabled=!pdfDocument||pdfPage<=1;
+  $("pdfNext").disabled=!pdfDocument||pdfPage>=pdfDocument.numPages;
+  $("pdfZoomLabel").textContent=Math.round(pdfScale*100)+"%";
+}
+async function renderPdfPage(){
+  if(!pdfDocument)return;
+  if(pdfRenderTask){try{pdfRenderTask.cancel();await pdfRenderTask.promise;}catch{}pdfRenderTask=null;}
+  const page=await pdfDocument.getPage(pdfPage),viewport=page.getViewport({scale:pdfScale});
+  const canvas=$("pdfCanvas"),ctx=canvas.getContext("2d");
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
+  canvas.style.width=viewport.width+"px";canvas.style.height=viewport.height+"px";
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  $("pdfViewerContent").querySelector(".pdf-loading")?.remove();canvas.hidden=false;
+  pdfRenderTask=page.render({canvasContext:ctx,viewport});
+  try{await pdfRenderTask.promise;}catch(e){if(e?.name!=="RenderingCancelledException")throw e;}
+  pdfRenderTask=null;$("pdfStatus").textContent="PDF aberto";updatePdfControls();
+}
+async function openPdf(record){
+  const viewer=$("pdfViewer");viewer.hidden=false;document.body.classList.add("pdf-viewer-open");
+  $("pdfTitle").textContent=record.name;$("pdfStatus").textContent="Carregando…";
+  $("pdfViewerContent").innerHTML='<div class="pdf-loading">Preparando o leitor de PDF…</div><canvas id="pdfCanvas" hidden></canvas>';
+  pdfRecord=record;pdfPage=1;pdfScale=1;pdfDocument=null;updatePdfControls();
+  try{
+    const lib=await loadPdfLibrary(),bytes=await record.blob.arrayBuffer();
+    pdfDocument=await lib.getDocument({data:new Uint8Array(bytes)}).promise;
+    await renderPdfPage();
+  }catch(error){
+    $("pdfStatus").textContent="Não foi possível abrir";
+    $("pdfViewerContent").innerHTML='<div class="pdf-loading">Não foi possível visualizar este PDF. Verifique sua conexão e tente novamente, ou baixe o arquivo para abrir em outro leitor.</div>';
+    toast("Falha ao abrir PDF. Você pode baixar o arquivo.");
+    updatePdfControls();
+  }
+}
+function closePdf(){
+  if(pdfRenderTask){try{pdfRenderTask.cancel();}catch{}pdfRenderTask=null;}
+  if(pdfDocument){pdfDocument.destroy().catch(()=>{});pdfDocument=null;}
+  $("pdfViewer").hidden=true;document.body.classList.remove("pdf-viewer-open");pdfRecord=null;
+}
+$("pdfClose").onclick=closePdf;
+$("pdfPrev").onclick=async()=>{if(pdfDocument&&pdfPage>1){pdfPage--;await renderPdfPage();}};
+$("pdfNext").onclick=async()=>{if(pdfDocument&&pdfPage<pdfDocument.numPages){pdfPage++;await renderPdfPage();}};
+$("pdfZoomIn").onclick=async()=>{if(pdfDocument){pdfScale=Math.min(2.5,pdfScale+.2);await renderPdfPage();}};
+$("pdfZoomOut").onclick=async()=>{if(pdfDocument){pdfScale=Math.max(.5,pdfScale-.2);await renderPdfPage();}};
+$("pdfDownload").onclick=()=>{if(!pdfRecord)return;const url=URL.createObjectURL(pdfRecord.blob),a=document.createElement("a");a.href=url;a.download=pdfRecord.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+function openFile(key){
+  const r=records.find(x=>x.id===key);if(!r)return;
+  if(r.name.toLowerCase().endsWith(".pdf")||r.type==="application/pdf"){openPdf(r);return;}
+  if(activeUrl)URL.revokeObjectURL(activeUrl);
+  activeUrl=URL.createObjectURL(r.blob);
+  if(r.type.startsWith("image/")){const w=window.open(activeUrl,"_blank");if(!w){const a=document.createElement("a");a.href=activeUrl;a.download=r.name;a.click();}}
+  else{const a=document.createElement("a");a.href=activeUrl;a.download=r.name;a.click();toast("Arquivo baixado. Abra com um aplicativo compatível.");}
+}
 $("score-search").oninput=renderLibrary;$("score-category-filter").onchange=renderLibrary;$("score-event-filter").onchange=renderLibrary;$("score-group-filter").onchange=renderLibrary;
 function createFolder(store,formId,listId,kind){if($(formId))return;const f=document.createElement("form");f.id=formId;f.className="score-event-form";f.innerHTML='<input name="name" placeholder="Nome do '+(kind==="event"?"evento":"órgão/grupo")+'" required maxlength="80">'+(kind==="event"?'<input name="date" type="date" aria-label="Data do evento (opcional)">':'')+'<button class="primary-button" type="submit">Cadastrar</button>';$ (listId).before(f);f.onsubmit=async e=>{e.preventDefault();const data=new FormData(f),name=String(data.get("name")).trim();if(!name)return;const value={id:id(),name,createdAt:new Date().toISOString()};if(kind==="event")value.date=String(data.get("date")||"");await save(store,value);f.remove();await refresh();if(kind==="event"){renderEvents();renderHomeEvents();}else renderGroups();toast((kind==="event"?"Evento":"Órgão")+" cadastrado!");};f.querySelector("input").focus();}
 $("score-add-event").onclick=()=>createFolder("events","score-event-form","score-events-list","event");
