@@ -54,3 +54,11 @@
  .radial-hint{position:absolute;right:72px;bottom:22px;width:120px;text-align:right;font-size:9px;color:#8f88a4;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}.radial-nav:not(.open) .radial-hint{opacity:1}
 }
 @media(max-width:390px){.radial-nav{right:14px;bottom:17px}.radial-nav.open .pos-1{transform:translate(-102px,-120px) scale(.94)}.radial-nav.open .pos-2{transform:translate(-145px,-38px) scale(.94)}.radial-nav.open .pos-3{transform:translate(-125px,72px) scale(.94)}.radial-nav.open .pos-4{transform:translate(-43px,135px) scale(.94)}.radial-nav.open .pos-5{transform:translate(50px,124px) scale(.94)}.radial-nav.open .pos-6{transform:translate(110px,48px) scale(.94)}.radial-nav.open .pos-7{transform:translate(96px,-70px) scale(.94)}}
+
+
+/* Tela inicial minimalista */
+.biu-home-minimal{min-height:calc(100vh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 20px}
+.biu-home-note{width:92px;height:92px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#eee8ff,#f9e9f3);color:#7655b7;font-size:56px;margin-bottom:24px;box-shadow:0 14px 40px rgba(70,45,110,.10)}
+.biu-home-minimal h1{font-size:clamp(30px,5vw,46px);margin:8px 0 10px;letter-spacing:-1.5px}
+.biu-home-minimal h1 span{color:var(--primary,#8061bd)}
+.biu-home-minimal>.muted{font-size:15px;margin:0}
