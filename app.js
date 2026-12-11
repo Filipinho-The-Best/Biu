@@ -41,3 +41,4 @@ audioInput.addEventListener("change",()=>{
   toast(`${files.length} arquivo(s) carregado(s) para demonstração.`);
   audioInput.value="";
 });
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
