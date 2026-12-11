@@ -4,7 +4,7 @@
   "private": true,
   "description": "BIU - Sua música. Seu aprendizado. Seu espaço.",
   "scripts": {
-    "build:web": "mkdir -p www/assets && cp index.html styles.css app.js partituras.js manifest.webmanifest service-worker.js www/ && cp -R assets/. www/assets/"
+    "build:web": "mkdir -p www/assets && cp index.html styles.css app.js partituras.js audio.js manifest.webmanifest service-worker.js www/ && cp -R assets/. www/assets/"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
