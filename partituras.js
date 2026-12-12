@@ -84,7 +84,39 @@ function closePdf(){
   if(pdfDocument){pdfDocument.destroy().catch(()=>{});pdfDocument=null;}
   $("pdfViewer").hidden=true;document.body.classList.remove("pdf-viewer-open");pdfRecord=null;
 }
-$("pdfClose").onclick=closePdf;
+function requestClosePdf(){if(confirm("Deseja sair da partitura?"))closePdf();}
+$("pdfClose").onclick=requestClosePdf;
+const pdfSurface=$("pdfViewerContent");
+let mouseClickTimer=null,lastMouseClick=0,wheelTimer=null;
+function mouseGoPage(direction){
+  if(!pdfDocument)return;
+  const next=pdfPage+direction;
+  if(next<1||next>pdfDocument.numPages)return;
+  pdfPage=next;renderPdfPage().catch(()=>{$("pdfStatus").textContent="Erro ao renderizar página";});
+}
+// Mouse: clique esquerdo = página anterior; clique direito = próxima.
+pdfSurface.addEventListener("contextmenu",e=>{if(e.target.closest("#pdfCanvas"))e.preventDefault();});
+pdfSurface.addEventListener("mousedown",e=>{
+  if(!e.target.closest("#pdfCanvas")||e.button!==2)return;
+  e.preventDefault();mouseGoPage(1);
+});
+pdfSurface.addEventListener("click",e=>{
+  if(!e.target.closest("#pdfCanvas")||e.button!==0)return;
+  if(e.detail>1)return;
+  clearTimeout(mouseClickTimer);
+  mouseClickTimer=setTimeout(()=>{mouseGoPage(-1);mouseClickTimer=null;},280);
+});
+pdfSurface.addEventListener("dblclick",e=>{
+  if(!e.target.closest("#pdfCanvas"))return;
+  e.preventDefault();clearTimeout(mouseClickTimer);mouseClickTimer=null;requestClosePdf();
+});
+pdfSurface.addEventListener("wheel",e=>{
+  if(!e.target.closest("#pdfCanvas")||!pdfDocument)return;
+  e.preventDefault();
+  pdfScale=Math.max(.5,Math.min(2.5,pdfScale+(e.deltaY<0?.15:-.15)));
+  clearTimeout(wheelTimer);
+  wheelTimer=setTimeout(()=>renderPdfPage().catch(()=>{$("pdfStatus").textContent="Erro ao ajustar zoom";}),180);
+},{passive:false});
 $("pdfPrev").onclick=async()=>{if(pdfDocument&&pdfPage>1){pdfPage--;await renderPdfPage();}};
 $("pdfNext").onclick=async()=>{if(pdfDocument&&pdfPage<pdfDocument.numPages){pdfPage++;await renderPdfPage();}};
 $("pdfZoomIn").onclick=async()=>{if(pdfDocument){pdfScale=Math.min(2.5,pdfScale+.2);await renderPdfPage();}};
