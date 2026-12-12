@@ -54,7 +54,7 @@ async function renderPdfPage(){
   if(pdfRenderTask){try{pdfRenderTask.cancel();await pdfRenderTask.promise;}catch{}pdfRenderTask=null;}
   const page=await pdfDocument.getPage(pdfPage),viewport=page.getViewport({scale:pdfScale});
   const canvas=$("pdfCanvas"),ctx=canvas.getContext("2d");
-  const ratio=Math.min(window.devicePixelRatio||1,2);
+  const ratio=Math.min(window.devicePixelRatio||1,1.25);
   canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
   canvas.style.width=viewport.width+"px";canvas.style.height=viewport.height+"px";
   ctx.setTransform(ratio,0,0,ratio,0,0);
